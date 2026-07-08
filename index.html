@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cahier des charges - Projet Web</title>
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 216, 0, 0.2), transparent 30%),
+        radial-gradient(circle at top right, rgba(46, 118, 255, 0.14), transparent 28%),
+        #f4f6f8;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d192e 0%, #142744 55%, #263b63 100%);
+      color: white;
+      padding: 66px 20px 88px;
+      text-align: center;
+    }
+
+    header::before,
+    header::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255, 216, 0, 0.16);
+      animation: drift 9s ease-in-out infinite;
+    }
+
+    header::before {
+      width: 180px;
+      height: 180px;
+      top: -60px;
+      left: 8%;
+    }
+
+    header::after {
+      width: 120px;
+      height: 120px;
+      right: 12%;
+      bottom: -34px;
+      animation-delay: -3s;
+    }
+
+    header h1 {
+      position: relative;
+      margin: 0;
+      font-size: 34px;
+      z-index: 1;
+    }
+
+    header p {
+      position: relative;
+      margin-top: 10px;
+      font-size: 18px;
+      color: #d1d5db;
+      z-index: 1;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: -48px auto 40px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    section {
+      background: white;
+      margin-bottom: 25px;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    }
+
+    .process-section {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(13, 25, 46, 0.08);
+      box-shadow: 0 18px 50px rgba(13, 25, 46, 0.14);
+    }
+
+    .process-section h2 {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+    }
+
+    .process-intro {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 0 28px;
+      color: #4b5563;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0.72;
+      pointer-events: none;
+      filter: blur(0.2px);
+      animation: bubble-float 7s ease-in-out infinite;
+    }
+
+    .bubble-one {
+      width: 74px;
+      height: 74px;
+      top: 36px;
+      right: 8%;
+      background: rgba(255, 216, 0, 0.38);
+    }
+
+    .bubble-two {
+      width: 42px;
+      height: 42px;
+      top: 142px;
+      right: 21%;
+      background: rgba(46, 118, 255, 0.2);
+      animation-delay: -2s;
+    }
+
+    .bubble-three {
+      width: 58px;
+      height: 58px;
+      left: 5%;
+      bottom: 36px;
+      background: rgba(13, 25, 46, 0.1);
+      animation-delay: -4s;
+    }
+
+    .process-track {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+      gap: 18px;
+      --progress: 0%;
+    }
+
+    .process-track::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 42px;
+      left: 8%;
+      right: 8%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffd800, #2e76ff, #0d192e);
+      background-size: 200% 100%;
+      animation: progress-line 4s linear infinite;
+      opacity: 0.45;
+    }
+
+    .process-track::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 42px;
+      left: 8%;
+      width: var(--progress);
+      max-width: 84%;
+      height: 4px;
+      border-radius: 999px;
+      background: #ffd800;
+      box-shadow: 0 0 18px rgba(255, 216, 0, 0.6);
+      transition: width 0.55s ease;
+    }
+
+    .process-step {
+      position: relative;
+      z-index: 1;
+      display: none;
+      min-height: 210px;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 28px rgba(13, 25, 46, 0.08);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .process-step.is-unlocked {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+      animation: step-enter 0.55s ease forwards, step-pulse 4.5s ease-in-out infinite;
+    }
+
+    .process-step:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: #ffd800;
+    }
+
+    .process-step.is-active {
+      border-color: #ffd800;
+      box-shadow: 0 18px 38px rgba(13, 25, 46, 0.16);
+    }
+
+    .step-number {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: #0d192e;
+      color: #ffd800;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 0 8px rgba(255, 216, 0, 0.18);
+      animation: number-glow 2.4s ease-in-out infinite;
+    }
+
+    .process-step h3 {
+      margin: 6px 0 0;
+      color: #0d192e;
+      font-size: 18px;
+    }
+
+    .process-step p {
+      margin: 0;
+      color: #4b5563;
+      font-size: 14px;
+    }
+
+    .step-tag {
+      width: fit-content;
+      margin-top: auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff7cc;
+      color: #5f4f00;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .process-controls {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .process-status {
+      margin: 0;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .process-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 0;
+      background: #ffd800;
+      color: #0d192e;
+      font-weight: 800;
+      box-shadow: 0 12px 26px rgba(255, 216, 0, 0.28);
+    }
+
+    .process-next:hover {
+      background: #ffe24a;
+    }
+
+    .process-next:disabled {
+      cursor: default;
+      background: #e5e7eb;
+      color: #6b7280;
+      box-shadow: none;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .js .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .js form > section.reveal:not(.form-step-unlocked) {
+      display: none;
+    }
+
+    .form-step-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .form-step-actions.is-hidden {
+      display: none;
+    }
+
+    .form-next {
+      margin-top: 0;
+      background: #ffd800;
+      color: #0d192e;
+      font-weight: 800;
+      box-shadow: 0 12px 26px rgba(255, 216, 0, 0.24);
+    }
+
+    .form-next:hover {
+      background: #ffe24a;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #0d192e;
+      border-bottom: 2px solid #ffd800;
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      margin-top: 25px;
+      color: #374151;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 20px;
+      margin-top: 15px;
+    }
+
+    .checkbox-grid label,
+    .radio-list label {
+      font-weight: 400;
+      margin-top: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .pack {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      background: #f9fafb;
+    }
+
+    .pack h3 {
+      margin-top: 0;
+      color: #0d192e;
+    }
+
+    .pack strong {
+      color: #111827;
+    }
+
+    button {
+      background: #0d192e;
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #142744;
+    }
+
+    .note {
+      background: #fff7cc;
+      border-left: 5px solid #ffd800;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: #6b7280;
+    }
+
+    @keyframes drift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate3d(18px, 12px, 0) scale(1.08);
+      }
+    }
+
+    @keyframes bubble-float {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-18px) scale(1.08);
+      }
+    }
+
+    @keyframes progress-line {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    @keyframes step-enter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes step-pulse {
+      0%, 100% {
+        box-shadow: 0 12px 28px rgba(13, 25, 46, 0.08);
+      }
+
+      50% {
+        box-shadow: 0 18px 34px rgba(13, 25, 46, 0.14);
+      }
+    }
+
+    @keyframes number-glow {
+      0%, 100% {
+        box-shadow: 0 0 0 8px rgba(255, 216, 0, 0.18);
+      }
+
+      50% {
+        box-shadow: 0 0 0 13px rgba(255, 216, 0, 0.08);
+      }
+    }
+
+    @media (max-width: 760px) {
+      header {
+        padding: 48px 20px 76px;
+      }
+
+      header h1 {
+        font-size: 28px;
+      }
+
+      main {
+        margin-top: -38px;
+      }
+
+      .process-track {
+        grid-template-columns: 1fr;
+      }
+
+      .process-track::before {
+        top: 50px;
+        bottom: 40px;
+        left: 45px;
+        right: auto;
+        width: 4px;
+        height: auto;
+        background: linear-gradient(180deg, #ffd800, #2e76ff, #0d192e);
+        background-size: 100% 200%;
+      }
+
+      .process-track::after {
+        top: 50px;
+        bottom: auto;
+        left: 45px;
+        width: 4px;
+        max-width: none;
+        height: var(--progress);
+        max-height: calc(100% - 90px);
+        transition: height 0.55s ease;
+      }
+
+      .process-step {
+        min-height: auto;
+        padding-left: 86px;
+      }
+
+      .step-number {
+        position: absolute;
+        left: 18px;
+        top: 20px;
+      }
+
+      .process-controls {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .process-next {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .form-step-actions {
+        justify-content: stretch;
+      }
+
+      .form-next {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal,
+      .process-step {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media print {
+      button {
+        display: none;
+      }
+
+      body {
+        background: white;
+      }
+
+      section {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+
+      .bubble,
+      header::before,
+      header::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Cahier des charges - Projet Web</h1>
+  <p>Création, refonte, design, photo, logo, site vitrine ou e-commerce</p>
+</header>
+
+<main>
+
+<form action="mailto:contact@webnovation.fr" method="post" enctype="text/plain">
+
+  <section class="process-section">
+    <span class="bubble bubble-one" aria-hidden="true">&nbsp;</span>
+    <span class="bubble bubble-two" aria-hidden="true">&nbsp;</span>
+    <span class="bubble bubble-three" aria-hidden="true">&nbsp;</span>
+
+    <h2>Votre projet en 4 étapes</h2>
+    <p class="process-intro">Un parcours clair pour passer de l'idée au site en ligne : cadrage, design, développement puis lancement.</p>
+
+    <div class="process-track" data-process-track>
+      <article class="process-step is-unlocked is-active" data-process-step>
+        <span class="step-number">1</span>
+        <h3>Design</h3>
+        <p>Direction visuelle, inspirations, logo, couleurs, maquettes et expérience utilisateur.</p>
+        <span class="step-tag">Créatif</span>
+      </article>
+
+      <article class="process-step" data-process-step>
+        <span class="step-number">2</span>
+        <h3>Site</h3>
+        <p>Création ou refonte du site, responsive mobile, pages clés et contenus structurés.</p>
+        <span class="step-tag">Construction</span>
+      </article>
+
+      <article class="process-step" data-process-step>
+        <span class="step-number">3</span>
+        <h3>Fonctions</h3>
+        <p>Formulaires, devis, réservation, e-commerce, paiement, SEO et connexions utiles.</p>
+        <span class="step-tag">Sur mesure</span>
+      </article>
+
+      <article class="process-step" data-process-step>
+        <span class="step-number">4</span>
+        <h3>Lancement</h3>
+        <p>Tests, mise en ligne, optimisation, formation et suivi après publication.</p>
+        <span class="step-tag">Go live</span>
+      </article>
+    </div>
+
+    <div class="process-controls">
+      <p class="process-status" data-process-status>Étape 1 sur 4 débloquée</p>
+      <button class="process-next" type="button" data-process-next>Suivant</button>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>1. Informations générales</h2>
+
+    <label>Nom de l'entreprise</label>
+    <input type="text" name="entreprise">
+
+    <label>Nom du contact</label>
+    <input type="text" name="contact">
+
+    <label>Téléphone</label>
+    <input type="tel" name="telephone">
+
+    <label>E-mail</label>
+    <input type="email" name="email">
+
+    <label>Site actuel</label>
+    <input type="url" name="site_actuel">
+
+    <label>Réseaux sociaux</label>
+    <textarea name="reseaux_sociaux"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>2. Nature du projet</h2>
+
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="projet" value="creation"> Création d'un nouveau site</label>
+      <label><input type="checkbox" name="projet" value="refonte"> Refonte d'un site existant</label>
+      <label><input type="checkbox" name="projet" value="reprise"> Reprise d'un site existant</label>
+      <label><input type="checkbox" name="projet" value="maintenance"> Maintenance / évolutions</label>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>3. Type de site</h2>
+
+    <h3>Site vitrine</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="site_vitrine" value="presentation"> Présentation de l'entreprise</label>
+      <label><input type="checkbox" name="site_vitrine" value="devis"> Génération de devis</label>
+      <label><input type="checkbox" name="site_vitrine" value="rdv"> Prise de rendez-vous</label>
+      <label><input type="checkbox" name="site_vitrine" value="portfolio"> Portfolio / réalisations</label>
+      <label><input type="checkbox" name="site_vitrine" value="blog"> Blog / actualités</label>
+    </div>
+
+    <h3>Site e-commerce</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="ecommerce" value="produits"> Vente de produits</label>
+      <label><input type="checkbox" name="ecommerce" value="services"> Vente de services</label>
+      <label><input type="checkbox" name="ecommerce" value="personnalisation"> Produits personnalisables</label>
+      <label><input type="checkbox" name="ecommerce" value="abonnement"> Abonnement</label>
+      <label><input type="checkbox" name="ecommerce" value="click_collect"> Click & Collect</label>
+    </div>
+
+    <label>Nombre approximatif de produits</label>
+    <input type="text" name="nombre_produits">
+  </section>
+
+  <section class="reveal">
+    <h2>4. Prestations souhaitées</h2>
+
+    <h3>Développement</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="dev" value="site"> Création du site</label>
+      <label><input type="checkbox" name="dev" value="responsive"> Responsive mobile/tablette</label>
+      <label><input type="checkbox" name="dev" value="seo"> SEO de base</label>
+      <label><input type="checkbox" name="dev" value="vitesse"> Optimisation vitesse</label>
+      <label><input type="checkbox" name="dev" value="hebergement"> Hébergement / domaine</label>
+      <label><input type="checkbox" name="dev" value="formation"> Formation client</label>
+      <label><input type="checkbox" name="dev" value="maintenance"> Maintenance</label>
+    </div>
+
+    <h3>Design / identité visuelle</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="design" value="logo"> Création de logo</label>
+      <label><input type="checkbox" name="design" value="refonte_logo"> Refonte du logo</label>
+      <label><input type="checkbox" name="design" value="charte"> Charte graphique</label>
+      <label><input type="checkbox" name="design" value="maquettes"> Maquettes UI/UX</label>
+      <label><input type="checkbox" name="design" value="bannieres"> Bannières web</label>
+      <label><input type="checkbox" name="design" value="supports"> Supports réseaux sociaux</label>
+    </div>
+
+    <h3>Photo / vidéo</h3>
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="photo" value="shooting"> Shooting photo</label>
+      <label><input type="checkbox" name="photo" value="portrait"> Portraits équipe</label>
+      <label><input type="checkbox" name="photo" value="locaux"> Photos des locaux</label>
+      <label><input type="checkbox" name="photo" value="produits"> Photos produits</label>
+      <label><input type="checkbox" name="photo" value="metier"> Reportage métier</label>
+      <label><input type="checkbox" name="photo" value="video"> Vidéo de présentation</label>
+      <label><input type="checkbox" name="photo" value="drone"> Drone</label>
+      <label><input type="checkbox" name="photo" value="montage"> Montage vidéo</label>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>5. Contenus disponibles</h2>
+
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="contenu" value="logo"> Logo existant</label>
+      <label><input type="checkbox" name="contenu" value="charte"> Charte graphique existante</label>
+      <label><input type="checkbox" name="contenu" value="photos"> Photos professionnelles</label>
+      <label><input type="checkbox" name="contenu" value="videos"> Vidéos</label>
+      <label><input type="checkbox" name="contenu" value="textes"> Textes déjà rédigés</label>
+      <label><input type="checkbox" name="contenu" value="aucun"> Aucun contenu disponible</label>
+    </div>
+
+    <label>Commentaires sur les contenus existants</label>
+    <textarea name="commentaires_contenus"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>6. Fonctionnalités souhaitées</h2>
+
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="fonctionnalites" value="contact"> Formulaire de contact</label>
+      <label><input type="checkbox" name="fonctionnalites" value="devis"> Formulaire de devis</label>
+      <label><input type="checkbox" name="fonctionnalites" value="map"> Carte Google Maps</label>
+      <label><input type="checkbox" name="fonctionnalites" value="avis"> Avis clients</label>
+      <label><input type="checkbox" name="fonctionnalites" value="galerie"> Galerie photos</label>
+      <label><input type="checkbox" name="fonctionnalites" value="newsletter"> Newsletter</label>
+      <label><input type="checkbox" name="fonctionnalites" value="paiement"> Paiement en ligne</label>
+      <label><input type="checkbox" name="fonctionnalites" value="stripe"> Stripe</label>
+      <label><input type="checkbox" name="fonctionnalites" value="paypal"> PayPal</label>
+      <label><input type="checkbox" name="fonctionnalites" value="compte_client"> Compte client</label>
+      <label><input type="checkbox" name="fonctionnalites" value="reservation"> Réservation / agenda</label>
+      <label><input type="checkbox" name="fonctionnalites" value="api"> Connexion API / CRM</label>
+    </div>
+
+    <label>Autres fonctionnalités souhaitées</label>
+    <textarea name="autres_fonctionnalites"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>7. Objectifs du projet</h2>
+
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="objectifs" value="visibilite"> Gagner en visibilité</label>
+      <label><input type="checkbox" name="objectifs" value="devis"> Générer plus de devis</label>
+      <label><input type="checkbox" name="objectifs" value="vente"> Vendre en ligne</label>
+      <label><input type="checkbox" name="objectifs" value="image"> Moderniser l'image</label>
+      <label><input type="checkbox" name="objectifs" value="recrutement"> Recruter</label>
+      <label><input type="checkbox" name="objectifs" value="automatisation"> Automatiser des tâches</label>
+    </div>
+
+    <label>Décrivez votre objectif principal</label>
+    <textarea name="objectif_principal"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>8. Inspirations et concurrence</h2>
+
+    <label>Sites que vous aimez</label>
+    <textarea name="sites_inspiration"></textarea>
+
+    <label>Sites concurrents</label>
+    <textarea name="sites_concurrents"></textarea>
+
+    <label>Style souhaité</label>
+    <select name="style">
+      <option value="">Choisir une option</option>
+      <option>Moderne</option>
+      <option>Premium</option>
+      <option>Minimaliste</option>
+      <option>Créatif</option>
+      <option>Institutionnel</option>
+      <option>Coloré</option>
+      <option>Sobre</option>
+    </select>
+  </section>
+
+  <section class="reveal">
+    <h2>9. Référencement et visibilité</h2>
+
+    <div class="checkbox-grid">
+      <label><input type="checkbox" name="seo" value="seo_base"> SEO de base</label>
+      <label><input type="checkbox" name="seo" value="seo_avance"> SEO avancé</label>
+      <label><input type="checkbox" name="seo" value="blog"> Articles de blog</label>
+      <label><input type="checkbox" name="seo" value="google_ads"> Google Ads</label>
+      <label><input type="checkbox" name="seo" value="meta_ads"> Meta Ads</label>
+      <label><input type="checkbox" name="seo" value="reseaux"> Réseaux sociaux</label>
+    </div>
+
+    <label>Mots-clés ou zones géographiques visées</label>
+    <textarea name="mots_cles"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>10. Packs souhaités</h2>
+
+    <div class="packs">
+      <div class="pack">
+        <h3>Pack Essentiel</h3>
+        <p><strong>Site vitrine simple</strong><br>Responsive, contact, SEO de base.</p>
+        <label><input type="checkbox" name="pack" value="essentiel"> Sélectionner</label>
+      </div>
+
+      <div class="pack">
+        <h3>Pack Identité</h3>
+        <p><strong>Site + logo + charte</strong><br>Pour une image plus professionnelle.</p>
+        <label><input type="checkbox" name="pack" value="identite"> Sélectionner</label>
+      </div>
+
+      <div class="pack">
+        <h3>Pack Image</h3>
+        <p><strong>Site + design + shooting photo</strong><br>Idéal pour une communication complète.</p>
+        <label><input type="checkbox" name="pack" value="image"> Sélectionner</label>
+      </div>
+
+      <div class="pack">
+        <h3>Pack E-commerce</h3>
+        <p><strong>Boutique en ligne</strong><br>Produits, paiements, livraison, SEO.</p>
+        <label><input type="checkbox" name="pack" value="ecommerce"> Sélectionner</label>
+      </div>
+
+      <div class="pack">
+        <h3>Pack Premium</h3>
+        <p><strong>Site complet + identité + photo/vidéo</strong><br>Solution complète clé en main.</p>
+        <label><input type="checkbox" name="pack" value="premium"> Sélectionner</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>11. Budget et délai</h2>
+
+    <label>Budget estimé</label>
+    <select name="budget">
+      <option value="">Choisir une tranche</option>
+      <option>Moins de 1 000 €</option>
+      <option>1 000 € à 3 000 €</option>
+      <option>3 000 € à 5 000 €</option>
+      <option>5 000 € à 10 000 €</option>
+      <option>10 000 € et +</option>
+    </select>
+
+    <label>Date souhaitée de mise en ligne</label>
+    <input type="text" name="date_lancement">
+
+    <label>Contraintes particulières</label>
+    <textarea name="contraintes"></textarea>
+  </section>
+
+  <section class="reveal">
+    <h2>12. Informations complémentaires</h2>
+
+    <label>Message libre</label>
+    <textarea name="message"></textarea>
+
+    <div class="note">
+      Ce formulaire permet de préparer un premier échange et d'établir une estimation adaptée au projet.
+    </div>
+
+    <button type="submit">Envoyer le cahier des charges</button>
+    <button type="button" onclick="window.print()">Télécharger / imprimer en PDF</button>
+  </section>
+
+</form>
+
+</main>
+
+<footer>
+  © Webnovation - Cahier des charges projet web
+</footer>
+
+<script>
+  const revealSections = document.querySelectorAll('.reveal');
+  const formSteps = Array.from(document.querySelectorAll('form > section.reveal'));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealSections.forEach((section) => observer.observe(section));
+
+  let unlockedFormStep = 1;
+
+  formSteps.forEach((section, index) => {
+    if (index === formSteps.length - 1) {
+      return;
+    }
+
+    const nextTitle = formSteps[index + 1].querySelector('h2').textContent;
+    const actions = document.createElement('div');
+    const button = document.createElement('button');
+
+    actions.className = 'form-step-actions';
+    button.className = 'form-next';
+    button.type = 'button';
+    button.textContent = `Suivant : ${nextTitle}`;
+
+    button.addEventListener('click', () => {
+      if (unlockedFormStep < index + 2) {
+        unlockedFormStep = index + 2;
+      }
+
+      updateFormSteps();
+      formSteps[index + 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    actions.appendChild(button);
+    section.appendChild(actions);
+  });
+
+  function updateFormSteps() {
+    formSteps.forEach((section, index) => {
+      const isUnlocked = index < unlockedFormStep;
+
+      section.classList.toggle('form-step-unlocked', isUnlocked);
+      section.classList.toggle('is-visible', isUnlocked);
+
+      const actions = section.querySelector('.form-step-actions');
+      if (actions) {
+        actions.classList.toggle('is-hidden', index !== unlockedFormStep - 1);
+      }
+    });
+  }
+
+  const processTrack = document.querySelector('[data-process-track]');
+  const processSteps = document.querySelectorAll('[data-process-step]');
+  const processNext = document.querySelector('[data-process-next]');
+  const processStatus = document.querySelector('[data-process-status]');
+  let unlockedStep = 1;
+
+  function updateProcessSteps() {
+    processSteps.forEach((step, index) => {
+      const isUnlocked = index < unlockedStep;
+      const isActive = index === unlockedStep - 1;
+
+      step.classList.toggle('is-unlocked', isUnlocked);
+      step.classList.toggle('is-active', isActive);
+    });
+
+    const progress = processSteps.length > 1
+      ? ((unlockedStep - 1) / (processSteps.length - 1)) * 84
+      : 0;
+
+    processTrack.style.setProperty('--progress', `${progress}%`);
+    processTrack.style.setProperty('--columns', unlockedStep);
+    processStatus.textContent = unlockedStep < processSteps.length
+      ? `Étape ${unlockedStep} sur ${processSteps.length} débloquée`
+      : 'Toutes les étapes sont débloquées';
+    processNext.textContent = unlockedStep < processSteps.length ? 'Suivant' : 'Terminé';
+    processNext.disabled = unlockedStep >= processSteps.length;
+  }
+
+  processNext.addEventListener('click', () => {
+    if (unlockedStep < processSteps.length) {
+      unlockedStep += 1;
+      updateProcessSteps();
+    }
+  });
+
+  updateFormSteps();
+  updateProcessSteps();
+</script>
+
+</body>
+</html>
